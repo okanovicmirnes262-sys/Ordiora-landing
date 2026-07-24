@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORDIORA — Sustav za upravljanje restoranom</title>
+<meta name="description" content="ORDIORA — rezervacije, stolovi, smjene, tim i analitika za restorane. Sve na jednom mjestu, na mobitelu i računalu.">
+<meta name="theme-color" content="#141312">
+<meta property="og:title" content="ORDIORA — Sustav za upravljanje restoranom">
+<meta property="og:description" content="Rezervacije, stolovi, smjene, tim i analitika — sve na jednom mjestu.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%2716.5%27 fill=%27none%27 stroke=%27%232B2B2B%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-dasharray=%2797 7%27 stroke-dashoffset=%27-14%27 transform=%27rotate(90 20 20)%27/%3E%3Ccircle cx=%2720%27 cy=%2729%27 r=%271.7%27 fill=%27%232B2B2B%27/%3E%3C/svg%3E">
+<style>*{margin:0;padding:0}</style>
+</head>
+<body>
+<style>
+  /* ORDIORA — landing page. Monochrome editorial identity lifted from the app:
+     warm off-white ground, graphite ink, serif display (Georgia, matching the
+     app's Cormorant/Georgia fallback chain), Inter body. Deliberately single
+     (light) theme — it mirrors the app's light mode, which is the brief. */
+  :root{
+    color-scheme: light;
+    --ground:#F4F3F0;      /* warm off-white */
+    --surface:#FFFFFF;
+    --surface-alt:#F6F5F2;
+    --ink:#2B2B2B;         /* graphite — primary text */
+    --ink-sub:#6E6E6B;
+    --ink-faint:#A6A5A0;
+    --hairline:#E5E3DE;
+    --hairline-strong:#D8D6D0;
+    --dark:#141312;        /* near-black band */
+    --dark-2:#1E1D1B;
+    --on-dark:#F1EFEA;
+    --on-dark-sub:#9C9A94;
+    --serif:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --sans:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --maxw:1160px;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:var(--sans); -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility; overflow-x:hidden;
+  }
+  a{ color:inherit; text-decoration:none; }
+  .wrap{ width:100%; max-width:var(--maxw); margin:0 auto; padding:0 24px; }
+  .eyebrow{
+    display:inline-block; font-size:11px; font-weight:600; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--ink-sub);
+    border:1px solid var(--hairline-strong); border-radius:999px;
+    padding:5px 13px; background:var(--surface);
+  }
+  h1,h2,h3{ font-family:var(--serif); font-weight:500; margin:0; text-wrap:balance; letter-spacing:.2px; }
+  p{ margin:0; }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:fixed; inset:0 0 auto 0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .3s ease, border-color .3s ease, backdrop-filter .3s;
+    border-bottom:1px solid transparent;
+  }
+  .nav.scrolled{ background:rgba(244,243,240,.82); backdrop-filter:blur(12px); border-bottom-color:var(--hairline); }
+  .nav-inner{ width:100%; max-width:var(--maxw); display:flex; align-items:center; gap:20px; padding:14px 24px; }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:var(--serif); font-size:20px; letter-spacing:1.5px; }
+  .brand svg{ display:block; }
+  .nav-links{ display:flex; gap:26px; margin-left:14px; }
+  .nav-links a{ font-size:13.5px; color:var(--ink-sub); transition:color .2s; }
+  .nav-links a:hover{ color:var(--ink); }
+  .nav-right{ margin-left:auto; display:flex; align-items:center; gap:12px; }
+  .lang{ display:flex; align-items:center; border:1px solid var(--hairline-strong); border-radius:999px; overflow:hidden; background:var(--surface); }
+  .lang button{ border:0; background:none; font:inherit; font-size:12px; font-weight:600; letter-spacing:.04em; color:var(--ink-faint); padding:6px 11px; cursor:pointer; transition:background .2s,color .2s; }
+  .lang button.on{ background:var(--ink); color:var(--on-dark); }
+  .btn{ font:inherit; font-size:13.5px; font-weight:600; border-radius:999px; padding:9px 18px; cursor:pointer; border:1px solid transparent; transition:transform .15s ease, background .2s, box-shadow .2s; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  .btn:active{ transform:translateY(1px); }
+  .btn-ghost{ background:none; color:var(--ink); border-color:var(--hairline-strong); }
+  .btn-ghost:hover{ background:var(--surface); }
+  .btn-solid{ background:var(--ink); color:var(--on-dark); }
+  .btn-solid:hover{ box-shadow:0 8px 22px -10px rgba(0,0,0,.5); }
+  .nav .btn-ghost.hide-sm{ }
+
+  /* ---------- HERO ---------- */
+  .hero{ position:relative; background:var(--dark); color:var(--on-dark); overflow:hidden; padding:132px 0 0; }
+  #ripple{ position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; opacity:.9; }
+  .hero-fade{ position:absolute; left:0; right:0; bottom:0; height:200px; z-index:2; background:linear-gradient(to bottom, transparent, var(--ground)); pointer-events:none; }
+  .hero-inner{ position:relative; z-index:3; text-align:center; }
+  .hero .eyebrow{ background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.16); color:var(--on-dark-sub); }
+  .hero h1{ font-size:clamp(40px, 7vw, 82px); line-height:1.02; color:var(--on-dark); margin:22px auto 0; max-width:14ch; }
+  .hero h1 .mark{ position:relative; white-space:nowrap; font-style:italic; }
+  .hero h1 .mark svg{ position:absolute; left:-8%; top:-14%; width:116%; height:128%; overflow:visible; pointer-events:none; }
+  .hero h1 .mark svg path{ fill:none; stroke:var(--on-dark); stroke-width:2.2; stroke-linecap:round; opacity:.85; }
+  .hero-sub{ font-size:clamp(15px,1.7vw,18px); color:var(--on-dark-sub); max-width:52ch; margin:22px auto 0; line-height:1.6; }
+  .hero-cta{ display:flex; gap:12px; justify-content:center; margin-top:30px; flex-wrap:wrap; }
+  .hero .btn-ghost{ color:var(--on-dark); border-color:rgba(255,255,255,.22); }
+  .hero .btn-ghost:hover{ background:rgba(255,255,255,.07); }
+  .hero .btn-solid{ background:var(--on-dark); color:var(--dark); }
+
+  /* floating device */
+  .stage{ position:relative; z-index:3; perspective:1600px; margin:56px auto -70px; max-width:960px; padding:0 24px; }
+  .device{ transform-style:preserve-3d; will-change:transform; transition:transform .1s linear; }
+  .device-float{ animation:float 7s ease-in-out infinite; }
+  @keyframes float{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-12px); } }
+  .screen{
+    background:var(--surface); color:var(--ink); border-radius:18px;
+    box-shadow:0 60px 120px -40px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.05);
+    overflow:hidden; text-align:left;
+  }
+  .screen-bar{ display:flex; align-items:center; gap:9px; padding:13px 16px; border-bottom:1px solid var(--hairline); }
+  .screen-bar .b{ font-family:var(--serif); font-size:15px; letter-spacing:1px; }
+  .screen-bar .dots{ margin-left:auto; display:flex; gap:6px; }
+  .screen-bar .dots i{ width:8px; height:8px; border-radius:50%; background:var(--hairline-strong); display:block; }
+  .screen-body{ padding:18px; }
+  .screen-title{ font-family:var(--serif); font-size:24px; margin-bottom:14px; }
+  .stat-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+  .stat{ border:1px solid var(--hairline); border-radius:13px; padding:12px; background:linear-gradient(150% 100% at 100% 0%, rgba(43,43,43,.04), transparent 60%), var(--surface); }
+  .stat .k{ font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }
+  .stat .v{ font-family:var(--serif); font-size:30px; line-height:1; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .stat .f{ font-size:10px; color:var(--ink-faint); margin-top:5px; }
+  .rows{ border:1px solid var(--hairline); border-radius:13px; overflow:hidden; }
+  .row{ display:flex; align-items:center; gap:11px; padding:11px 14px; border-top:1px solid var(--hairline); }
+  .row:first-child{ border-top:0; }
+  .row .av{ width:30px; height:30px; border-radius:50%; background:var(--surface-alt); border:1px solid var(--hairline); display:grid; place-items:center; font-family:var(--serif); font-size:13px; color:var(--ink-sub); }
+  .row .nm{ font-size:13px; font-weight:600; }
+  .row .mt{ font-size:11px; color:var(--ink-faint); }
+  .row .pill{ margin-left:auto; font-size:10.5px; font-weight:600; color:var(--ink-sub); border:1px solid var(--hairline-strong); border-radius:999px; padding:3px 9px; }
+
+  /* ---------- SECTIONS ---------- */
+  section{ position:relative; }
+  .band{ padding:104px 0; }
+  .band-head{ max-width:640px; margin-bottom:44px; }
+  .band-head h2{ font-size:clamp(30px,4.4vw,50px); line-height:1.05; margin-top:16px; }
+  .band-head p{ color:var(--ink-sub); font-size:16px; line-height:1.6; margin-top:16px; max-width:52ch; }
+
+  /* bento */
+  .bento{ display:grid; grid-template-columns:repeat(6,1fr); gap:16px; }
+  .card{ background:var(--surface); border:1px solid var(--hairline); border-radius:20px; padding:24px; display:flex; flex-direction:column; gap:12px; transition:transform .3s cubic-bezier(.2,.7,.3,1), box-shadow .3s, border-color .3s; }
+  .card:hover{ transform:translateY(-4px); box-shadow:0 24px 48px -30px rgba(0,0,0,.4); border-color:var(--hairline-strong); }
+  .card.sp3{ grid-column:span 3; }
+  .card.sp2{ grid-column:span 2; }
+  .card .ic{ width:38px; height:38px; border-radius:11px; background:var(--surface-alt); border:1px solid var(--hairline); display:grid; place-items:center; }
+  .card h3{ font-size:23px; }
+  .card p{ color:var(--ink-sub); font-size:14px; line-height:1.55; }
+  .mini{ margin-top:auto; padding-top:8px; }
+  .mini .bar{ height:8px; border-radius:4px; background:var(--surface-alt); margin-bottom:7px; }
+  .chip{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink-sub); border:1px solid var(--hairline); border-radius:8px; padding:5px 9px; background:var(--surface-alt); margin:0 6px 6px 0; }
+
+  /* benefits stat band */
+  .stats-band{ background:var(--surface); border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline); }
+  .stats-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .bstat{ text-align:left; }
+  .bstat .v{ font-family:var(--serif); font-size:clamp(38px,5vw,58px); line-height:1; }
+  .bstat .l{ color:var(--ink-sub); font-size:14px; margin-top:10px; max-width:24ch; }
+
+  /* features detail */
+  .feat{ display:grid; grid-template-columns:1.05fr .95fr; gap:40px; align-items:center; }
+  .tabs{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .tab{ font:inherit; font-size:13px; font-weight:600; border:1px solid var(--hairline-strong); background:var(--surface); color:var(--ink-sub); border-radius:999px; padding:8px 15px; cursor:pointer; transition:all .2s; }
+  .tab.on{ background:var(--ink); color:var(--on-dark); border-color:var(--ink); }
+  .panel{ display:none; }
+  .panel.on{ display:block; animation:fadeIn .4s ease; }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+  .feat-card{ background:var(--surface); border:1px solid var(--hairline); border-radius:20px; padding:22px; box-shadow:0 30px 60px -46px rgba(0,0,0,.45); }
+  .feat h3{ font-size:30px; margin-bottom:12px; }
+  .feat .lead{ color:var(--ink-sub); font-size:15px; line-height:1.6; }
+  .checks{ list-style:none; padding:0; margin:18px 0 0; display:flex; flex-direction:column; gap:12px; }
+  .checks li{ display:flex; gap:11px; align-items:flex-start; font-size:14.5px; color:var(--ink); }
+  .checks svg{ flex:none; margin-top:2px; }
+  /* chart */
+  .chart{ display:flex; align-items:flex-end; gap:9px; height:120px; padding:6px 0 0; }
+  .chart .col{ flex:1; background:var(--surface-alt); border-radius:6px 6px 3px 3px; position:relative; }
+  .chart .col.hot{ background:var(--ink); }
+
+  /* why list */
+  .why{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px 40px; margin-top:8px; }
+  .why-item{ display:flex; gap:14px; padding:20px 0; border-top:1px solid var(--hairline); align-items:flex-start; }
+  .why-item .n{ font-family:var(--serif); font-size:15px; color:var(--ink-faint); font-variant-numeric:tabular-nums; padding-top:2px; }
+  .why-item h3{ font-size:19px; margin-bottom:5px; }
+  .why-item p{ color:var(--ink-sub); font-size:13.5px; line-height:1.55; }
+
+  /* CTA band */
+  .cta-band{ background:var(--dark); color:var(--on-dark); text-align:center; overflow:hidden; position:relative; }
+  .cta-band .eyebrow{ background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.16); color:var(--on-dark-sub); }
+  .cta-band h2{ color:var(--on-dark); font-size:clamp(32px,5vw,58px); line-height:1.05; margin:18px auto 0; max-width:16ch; }
+  .cta-band p{ color:var(--on-dark-sub); margin:18px auto 0; max-width:44ch; font-size:16px; line-height:1.6; }
+  .cta-band .hero-cta{ margin-top:30px; }
+  .cta-band .btn-solid{ background:var(--on-dark); color:var(--dark); }
+  .cta-band .btn-ghost{ color:var(--on-dark); border-color:rgba(255,255,255,.22); }
+  .cta-band .stamp{ position:absolute; right:6%; top:50%; transform:translateY(-50%) rotate(-12deg); width:150px; height:150px; opacity:.5; }
+  .cta-band .stamp svg *{ stroke:var(--on-dark); }
+
+  /* footer */
+  footer{ background:var(--ground); padding:56px 0 40px; border-top:1px solid var(--hairline); }
+  .foot{ display:flex; flex-wrap:wrap; gap:30px 60px; align-items:flex-start; justify-content:space-between; }
+  .foot .brand{ margin-bottom:12px; }
+  .foot-col h4{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 12px; font-weight:700; font-family:var(--sans); }
+  .foot-col a, .foot-col p{ display:block; font-size:13.5px; color:var(--ink-sub); margin-bottom:8px; }
+  .foot-col a:hover{ color:var(--ink); }
+  .foot-bottom{ margin-top:40px; padding-top:20px; border-top:1px solid var(--hairline); display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--ink-faint); }
+
+  /* reveal */
+  .reveal{ opacity:0; transform:translateY(26px); transition:opacity .7s cubic-bezier(.2,.7,.3,1), transform .7s cubic-bezier(.2,.7,.3,1); }
+  .reveal.in{ opacity:1; transform:none; }
+  .reveal[data-d="1"]{ transition-delay:.07s; }
+  .reveal[data-d="2"]{ transition-delay:.14s; }
+  .reveal[data-d="3"]{ transition-delay:.21s; }
+  .reveal[data-d="4"]{ transition-delay:.28s; }
+  .reveal[data-d="5"]{ transition-delay:.35s; }
+  .draw{ stroke-dasharray:var(--len,300); stroke-dashoffset:var(--len,300); transition:stroke-dashoffset 1s ease .2s; }
+  .in .draw{ stroke-dashoffset:0; }
+
+  /* responsive */
+  @media (max-width:900px){
+    .bento{ grid-template-columns:repeat(2,1fr); }
+    .card.sp3,.card.sp2{ grid-column:span 2; }
+    .feat{ grid-template-columns:1fr; gap:26px; }
+    .stat-row{ grid-template-columns:repeat(2,1fr); }
+    .why{ grid-template-columns:1fr; }
+    .stats-grid{ grid-template-columns:1fr; gap:14px; }
+    .nav-links{ display:none; }
+  }
+  @media (max-width:560px){
+    .band{ padding:74px 0; }
+    .hide-sm{ display:none !important; }
+    .bento{ grid-template-columns:1fr; }
+    .card.sp3,.card.sp2{ grid-column:span 1; }
+    .stage{ margin-bottom:-40px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .reveal{ opacity:1 !important; transform:none !important; }
+    .device-float{ animation:none; }
+    .draw{ stroke-dashoffset:0 !important; }
+  }
+</style>
+
+<!-- ===================== NAV ===================== -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="ORDIORA">
+      <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <circle cx="20" cy="20" r="16.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="97 7" stroke-dashoffset="-14" transform="rotate(90 20 20)"/>
+        <circle cx="20" cy="29" r="1.5" fill="currentColor"/>
+      </svg>
+      <span>ORDIORA</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features" data-hr="Značajke" data-en="Features">Značajke</a>
+      <a href="#benefits" data-hr="Prednosti" data-en="Benefits">Prednosti</a>
+      <a href="#how" data-hr="Kako radi" data-en="How it works">Kako radi</a>
+      <a href="#contact" data-hr="Kontakt" data-en="Contact">Kontakt</a>
+    </div>
+    <div class="nav-right">
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="hr" class="on">HR</button>
+        <button data-lang="en">EN</button>
+      </div>
+      <a class="btn btn-ghost hide-sm" href="https://orirora-wb4s.vercel.app" target="_blank" rel="noopener" data-hr="Prijava" data-en="Log in">Prijava</a>
+      <a class="btn btn-solid" href="https://orirora-wb4s.vercel.app" target="_blank" rel="noopener" data-hr="Isprobaj" data-en="Try it">Isprobaj</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero" id="top">
+  <canvas id="ripple" aria-hidden="true"></canvas>
+  <div class="hero-inner wrap">
+    <span class="eyebrow" data-hr="Sustav za upravljanje restoranom" data-en="Restaurant management system">Sustav za upravljanje restoranom</span>
+    <h1>
+      <span data-hr="Vodite restoran" data-en="Run your restaurant"></span>
+      <span data-hr="s" data-en="with"></span>
+      <span class="mark" id="heroMark"><span data-hr="mirom" data-en="ease"></span><svg viewBox="0 0 240 90" aria-hidden="true"><path class="draw" style="--len:560" d="M118 12 C60 8 18 24 14 46 C10 70 74 82 128 80 C196 78 232 60 226 40 C221 22 168 10 96 16"/></svg></span>
+    </h1>
+    <p class="hero-sub" data-hr="Rezervacije, stolovi, smjene, tim i analitika — sve na jednom mjestu, na mobitelu i računalu." data-en="Reservations, tables, shifts, team and analytics — all in one place, on phone and desktop.">Rezervacije, stolovi, smjene, tim i analitika — sve na jednom mjestu, na mobitelu i računalu.</p>
+    <div class="hero-cta">
+      <a class="btn btn-solid" href="https://orirora-wb4s.vercel.app" target="_blank" rel="noopener" data-hr="Isprobaj besplatno" data-en="Try it free">Isprobaj besplatno</a>
+      <a class="btn btn-ghost" href="#features" data-hr="Pogledaj značajke" data-en="See features">Pogledaj značajke</a>
+    </div>
+  </div>
+
+  <!-- floating device -->
+  <div class="stage">
+    <div class="device" id="device">
+      <div class="device-float">
+        <div class="screen">
+          <div class="screen-bar">
+            <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <circle cx="20" cy="20" r="16.5" fill="none" stroke="#2B2B2B" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="97 7" stroke-dashoffset="-14" transform="rotate(90 20 20)"/>
+              <circle cx="20" cy="29" r="1.5" fill="#2B2B2B"/>
+            </svg>
+            <span class="b">ORDIORA</span>
+            <span class="dots"><i></i><i></i><i></i></span>
+          </div>
+          <div class="screen-body">
+            <div class="screen-title" data-hr="Nadzorna ploča" data-en="Dashboard">Nadzorna ploča</div>
+            <div class="stat-row">
+              <div class="stat"><div class="k" data-hr="Rezervacije" data-en="Bookings">Rezervacije</div><div class="v">24</div><div class="f" data-hr="danas" data-en="today">danas</div></div>
+              <div class="stat"><div class="k" data-hr="Gosti" data-en="Guests">Gosti</div><div class="v">68</div><div class="f" data-hr="očekivano" data-en="expected">očekivano</div></div>
+              <div class="stat"><div class="k" data-hr="Smjene" data-en="Shifts">Smjene</div><div class="v">5</div><div class="f" data-hr="na poslu" data-en="on duty">na poslu</div></div>
+              <div class="stat"><div class="k" data-hr="Na čekanju" data-en="Pending">Na čekanju</div><div class="v">3</div><div class="f" data-hr="za potvrdu" data-en="to confirm">za potvrdu</div></div>
+            </div>
+            <div class="rows">
+              <div class="row"><span class="av">AK</span><div><div class="nm">Ana Kovač</div><div class="mt">19:00 · 4 <span data-hr="osobe" data-en="guests">osobe</span> · S-2</div></div><span class="pill" data-hr="Potvrđeno" data-en="Confirmed">Potvrđeno</span></div>
+              <div class="row"><span class="av">MP</span><div><div class="nm">Marko Perić</div><div class="mt">20:30 · 2 <span data-hr="osobe" data-en="guests">osobe</span> · S-7</div></div><span class="pill" data-hr="Na čekanju" data-en="Pending">Na čekanju</span></div>
+              <div class="row"><span class="av">IL</span><div><div class="nm">Iva Lukić</div><div class="mt">21:00 · 6 <span data-hr="osoba" data-en="guests">osoba</span> · Terasa</div></div><span class="pill" data-hr="Sjede" data-en="Seated">Sjede</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-fade"></div>
+</header>
+
+<!-- ===================== FEATURES (bento) ===================== -->
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="eyebrow" data-hr="Značajke" data-en="Features">Značajke</span>
+      <h2 data-hr="Sve što restoran treba — na jednom mjestu." data-en="Everything a restaurant needs — in one place.">Sve što restoran treba — na jednom mjestu.</h2>
+      <p data-hr="Od rezervacija do rasporeda smjena i komunikacije tima. Bez papira, bez zbrke, bez skakanja između aplikacija." data-en="From reservations to shift schedules and team chat. No paper, no chaos, no jumping between apps.">Od rezervacija do rasporeda smjena i komunikacije tima. Bez papira, bez zbrke, bez skakanja između aplikacija.</p>
+    </div>
+
+    <div class="bento">
+      <div class="card sp3 reveal" data-d="1">
+        <div class="ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.7"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>
+        </div>
+        <h3 data-hr="Rezervacije" data-en="Reservations">Rezervacije</h3>
+        <p data-hr="Zabilježite gosta u par sekundi. Aplikacija sama provjerava zauzeće stola i sprječava dvostruke rezervacije." data-en="Book a guest in seconds. The app checks table availability and prevents double-bookings automatically.">Zabilježite gosta u par sekundi. Aplikacija sama provjerava zauzeće stola i sprječava dvostruke rezervacije.</p>
+        <div class="mini">
+          <div class="bar" style="width:88%"></div><div class="bar" style="width:64%"></div><div class="bar" style="width:76%"></div>
+        </div>
+      </div>
+
+      <div class="card sp3 reveal" data-d="2">
+        <div class="ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.7"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="16" r="3"/><path d="M4.5 20c0-2.5 1.8-4 4-4M12 8h4.5"/></svg>
+        </div>
+        <h3 data-hr="Stolovi i sale" data-en="Tables & zones">Stolovi i sale</h3>
+        <p data-hr="Organizirajte stolove po sekcijama — sala, terasa, kat — i pratite kapacitet svakog dijela restorana." data-en="Organize tables by section — floor, patio, upstairs — and track the capacity of every part of the restaurant.">Organizirajte stolove po sekcijama — sala, terasa, kat — i pratite kapacitet svakog dijela restorana.</p>
+        <div class="mini">
+          <span class="chip">Sala · 8</span><span class="chip">Terasa · 6</span><span class="chip">Kat · 4</span>
+        </div>
+      </div>
+
+      <div class="card sp2 reveal" data-d="1">
+        <div class="ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.7"><path d="M4 5h16v11H9l-4 3v-3H4z"/></svg>
+        </div>
+        <h3 data-hr="Tim chat" data-en="Team chat">Tim chat</h3>
+        <p data-hr="Kanali Općenito, Sala i Kuhinja — poruke stižu točno onima kojima trebaju." data-en="General, Floor and Kitchen channels — messages reach exactly the right people.">Kanali Općenito, Sala i Kuhinja — poruke stižu točno onima kojima trebaju.</p>
+      </div>
+
+      <div class="card sp2 reveal" data-d="2">
+        <div class="ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>
+        </div>
+        <h3 data-hr="Smjene" data-en="Shifts">Smjene</h3>
+        <p data-hr="Tjedni raspored, radne smjene i slobodni dani — pregledno za cijeli tim." data-en="Weekly schedule, work shifts and days off — clear for the whole team.">Tjedni raspored, radne smjene i slobodni dani — pregledno za cijeli tim.</p>
+      </div>
+
+      <div class="card sp2 reveal" data-d="3">
+        <div class="ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.7"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        </div>
+        <h3 data-hr="Analitika" data-en="Analytics">Analitika</h3>
+        <p data-hr="Gosti, zauzeće, špice i učinak osoblja — brojke koje pomažu u odluci." data-en="Guests, occupancy, peak hours and staff performance — numbers that guide decisions.">Gosti, zauzeće, špice i učinak osoblja — brojke koje pomažu u odluci.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BENEFITS (stat band) ===================== -->
+<section class="band stats-band" id="benefits">
+  <div class="wrap">
+    <div class="band-head reveal" style="margin-bottom:38px">
+      <span class="eyebrow" data-hr="Prednosti" data-en="Benefits">Prednosti</span>
+      <h2 data-hr="Jedna aplikacija umjesto pet." data-en="One app instead of five.">Jedna aplikacija umjesto pet.</h2>
+    </div>
+    <div class="stats-grid">
+      <div class="bstat reveal" data-d="1"><div class="v" data-hr="6 modula" data-en="6 tools">6 modula</div><div class="l" data-hr="rezervacije, stolovi, smjene, tim, analitika i zamolbe — u jednoj aplikaciji." data-en="reservations, tables, shifts, team, analytics and follow-ups — in a single app.">rezervacije, stolovi, smjene, tim, analitika i zamolbe — u jednoj aplikaciji.</div></div>
+      <div class="bstat reveal" data-d="2"><div class="v" data-hr="Mobitel + web" data-en="Phone + web">Mobitel + web</div><div class="l" data-hr="radi jednako dobro na telefonu, tabletu i računalu. Bez instalacije." data-en="works equally well on phone, tablet and desktop. No install required.">radi jednako dobro na telefonu, tabletu i računalu. Bez instalacije.</div></div>
+      <div class="bstat reveal" data-d="3"><div class="v" data-hr="HR &amp; EN" data-en="HR &amp; EN">HR &amp; EN</div><div class="l" data-hr="dvojezično sučelje i sigurno spremljene, enkriptirane lozinke." data-en="a bilingual interface and securely hashed passwords.">dvojezično sučelje i sigurno spremljene, enkriptirane lozinke.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HOW / FEATURE DETAIL ===================== -->
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="band-head reveal">
+      <span class="eyebrow" data-hr="Kako radi" data-en="How it works">Kako radi</span>
+      <h2 data-hr="Doživite pojednostavljene operacije." data-en="Experience streamlined operations.">Doživite pojednostavljene operacije.</h2>
+    </div>
+
+    <div class="tabs reveal" role="tablist">
+      <button class="tab on" data-tab="dash" data-hr="Nadzorna ploča" data-en="Dashboard">Nadzorna ploča</button>
+      <button class="tab" data-tab="res" data-hr="Rezervacije" data-en="Reservations">Rezervacije</button>
+      <button class="tab" data-tab="chat" data-hr="Tim chat" data-en="Team chat">Tim chat</button>
+    </div>
+
+    <div class="feat reveal" data-d="1">
+      <!-- DASH panel -->
+      <div class="feat-card panel on" data-panel="dash">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px">
+          <div><div class="mt" style="font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.08em;font-weight:700" data-hr="Rezervacije po danu" data-en="Reservations per day">Rezervacije po danu</div>
+          <div style="font-family:var(--serif);font-size:34px;line-height:1;margin-top:6px">128 <span style="font-size:14px;color:var(--ink-faint)">/ <span data-hr="tjedan" data-en="week">tjedan</span></span></div></div>
+        </div>
+        <div class="chart">
+          <div class="col" style="height:52%"></div><div class="col" style="height:70%"></div>
+          <div class="col" style="height:44%"></div><div class="col hot" style="height:92%"></div>
+          <div class="col" style="height:66%"></div><div class="col" style="height:80%"></div><div class="col" style="height:58%"></div>
+        </div>
+      </div>
+      <!-- RES panel -->
+      <div class="feat-card panel" data-panel="res">
+        <div class="rows">
+          <div class="row"><span class="av">AK</span><div><div class="nm">Ana Kovač</div><div class="mt">19:00 · 4 · S-2</div></div><span class="pill" data-hr="Potvrđeno" data-en="Confirmed">Potvrđeno</span></div>
+          <div class="row"><span class="av">MP</span><div><div class="nm">Marko Perić</div><div class="mt">20:30 · 2 · S-7</div></div><span class="pill" data-hr="Na čekanju" data-en="Pending">Na čekanju</span></div>
+          <div class="row"><span class="av">IL</span><div><div class="nm">Iva Lukić</div><div class="mt">21:00 · 6 · Terasa</div></div><span class="pill" data-hr="Sjede" data-en="Seated">Sjede</span></div>
+          <div class="row"><span class="av">DŠ</span><div><div class="nm">Dario Šimić</div><div class="mt">21:30 · 3 · S-4</div></div><span class="pill" data-hr="Potvrđeno" data-en="Confirmed">Potvrđeno</span></div>
+        </div>
+      </div>
+      <!-- CHAT panel -->
+      <div class="feat-card panel" data-panel="chat">
+        <div class="tabs" style="margin-bottom:14px"><span class="chip" style="background:var(--ink);color:var(--on-dark);border-color:var(--ink)"># <span data-hr="Sala" data-en="Floor">Sala</span></span><span class="chip"># <span data-hr="Kuhinja" data-en="Kitchen">Kuhinja</span></span><span class="chip"># <span data-hr="Općenito" data-en="General">Općenito</span></span></div>
+        <div class="rows" style="border:0">
+          <div class="row" style="border:0"><span class="av">IL</span><div><div class="nm">Iva</div><div class="mt" data-hr="Stol 5 traži račun 🙌" data-en="Table 5 wants the bill 🙌">Stol 5 traži račun 🙌</div></div></div>
+          <div class="row"><span class="av">KH</span><div><div class="nm" data-hr="Kuhinja" data-en="Kitchen">Kuhinja</div><div class="mt" data-hr="Riba za S-2 kreće za 3 min" data-en="Fish for T-2 up in 3 min">Riba za S-2 kreće za 3 min</div></div></div>
+        </div>
+      </div>
+
+      <!-- right: copy -->
+      <div>
+        <h3 data-hr="Sve pod kontrolom, u stvarnom vremenu." data-en="Everything under control, in real time.">Sve pod kontrolom, u stvarnom vremenu.</h3>
+        <p class="lead" data-hr="Nadzorna ploča okuplja današnje rezervacije, goste, smjene i zadatke na jednom ekranu — bez traženja po bilježnicama." data-en="The dashboard brings today's reservations, guests, shifts and tasks onto one screen — no digging through notebooks.">Nadzorna ploča okuplja današnje rezervacije, goste, smjene i zadatke na jednom ekranu — bez traženja po bilježnicama.</p>
+        <ul class="checks">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><span data-hr="Uloge za vlasnika, konobare i kuhare" data-en="Roles for owner, waiters and chefs">Uloge za vlasnika, konobare i kuhare</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><span data-hr="Automatska provjera zauzeća stolova" data-en="Automatic table-conflict checks">Automatska provjera zauzeća stolova</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><span data-hr="Podaci sigurno spremljeni u oblaku" data-en="Data safely stored in the cloud">Podaci sigurno spremljeni u oblaku</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WHY ===================== -->
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="band-head reveal"><h2 data-hr="Zašto ORDIORA" data-en="Why ORDIORA">Zašto ORDIORA</h2></div>
+    <div class="why">
+      <div class="why-item reveal" data-d="1"><span class="n">01</span><div><h3 data-hr="Bez instalacije" data-en="No install">Bez instalacije</h3><p data-hr="Otvorite u pregledniku i dodajte na početni zaslon — radi kao aplikacija." data-en="Open in the browser and add to your home screen — it works like a native app.">Otvorite u pregledniku i dodajte na početni zaslon — radi kao aplikacija.</p></div></div>
+      <div class="why-item reveal" data-d="2"><span class="n">02</span><div><h3 data-hr="Za cijeli tim" data-en="For the whole team">Za cijeli tim</h3><p data-hr="Vlasnik postavlja restoran i dodaje osoblje; svatko vidi točno ono što treba." data-en="The owner sets up the restaurant and adds staff; everyone sees exactly what they need.">Vlasnik postavlja restoran i dodaje osoblje; svatko vidi točno ono što treba.</p></div></div>
+      <div class="why-item reveal" data-d="3"><span class="n">03</span><div><h3 data-hr="Sigurno" data-en="Secure">Sigurno</h3><p data-hr="Lozinke su enkriptirane (jednosmjerni hash), a podaci se čuvaju u oblaku." data-en="Passwords are hashed (one-way), and data is kept in the cloud.">Lozinke su enkriptirane (jednosmjerni hash), a podaci se čuvaju u oblaku.</p></div></div>
+      <div class="why-item reveal" data-d="4"><span class="n">04</span><div><h3 data-hr="Prilagodljivo" data-en="Adaptive">Prilagodljivo</h3><p data-hr="Isto sučelje, savršeno na mobitelu u sali i na računalu u uredu." data-en="The same interface, perfect on a phone on the floor and a desktop in the office.">Isto sučelje, savršeno na mobitelu u sali i na računalu u uredu.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CTA ===================== -->
+<section class="band cta-band" id="contact">
+  <div class="stamp" aria-hidden="true">
+    <svg viewBox="0 0 140 140" fill="none"><ellipse cx="70" cy="70" rx="60" ry="42" stroke-width="2.5" transform="rotate(-8 70 70)"/><ellipse cx="70" cy="70" rx="52" ry="34" stroke-width="1" opacity=".5" transform="rotate(-8 70 70)"/><text x="70" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="17" letter-spacing="1" fill="#F1EFEA" style="text-transform:uppercase">ORDIORA</text><text x="70" y="86" text-anchor="middle" font-family="Georgia,serif" font-size="9" letter-spacing="3" fill="#9C9A94">RESTORAN OS</text></svg>
+  </div>
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow" data-hr="Počnite danas" data-en="Start today">Počnite danas</span>
+      <h2 data-hr="Spremni za mirniju smjenu?" data-en="Ready for a calmer shift?">Spremni za mirniju smjenu?</h2>
+      <p data-hr="Postavite svoj restoran u nekoliko minuta. Bez kartice, bez obveza." data-en="Set up your restaurant in a few minutes. No card, no commitment.">Postavite svoj restoran u nekoliko minuta. Bez kartice, bez obveza.</p>
+      <div class="hero-cta">
+        <a class="btn btn-solid" href="https://orirora-wb4s.vercel.app" target="_blank" rel="noopener" data-hr="Otvori ORDIORA" data-en="Open ORDIORA">Otvori ORDIORA</a>
+        <a class="btn btn-ghost" href="mailto:kontakt@ordiora.app" data-hr="Kontaktiraj nas" data-en="Contact us">Kontaktiraj nas</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div style="max-width:280px">
+        <a class="brand" href="#top" aria-label="ORDIORA">
+          <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="16.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="97 7" stroke-dashoffset="-14" transform="rotate(90 20 20)"/><circle cx="20" cy="29" r="1.5" fill="currentColor"/></svg>
+          <span>ORDIORA</span>
+        </a>
+        <p style="color:var(--ink-sub);font-size:13.5px;line-height:1.6" data-hr="Sustav za upravljanje restoranom — rezervacije, tim i sve između." data-en="Restaurant management system — reservations, team and everything in between.">Sustav za upravljanje restoranom — rezervacije, tim i sve između.</p>
+      </div>
+      <div class="foot-col">
+        <h4 data-hr="Proizvod" data-en="Product">Proizvod</h4>
+        <a href="#features" data-hr="Značajke" data-en="Features">Značajke</a>
+        <a href="#benefits" data-hr="Prednosti" data-en="Benefits">Prednosti</a>
+        <a href="#how" data-hr="Kako radi" data-en="How it works">Kako radi</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-hr="Aplikacija" data-en="App">Aplikacija</h4>
+        <a href="https://orirora-wb4s.vercel.app" target="_blank" rel="noopener" data-hr="Prijava" data-en="Log in">Prijava</a>
+        <a href="https://orirora-wb4s.vercel.app" target="_blank" rel="noopener" data-hr="Otvori aplikaciju" data-en="Open the app">Otvori aplikaciju</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-hr="Kontakt" data-en="Contact">Kontakt</h4>
+        <a href="mailto:kontakt@ordiora.app">kontakt@ordiora.app</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 ORDIORA</span>
+      <span data-hr="Napravljeno s pažnjom za ugostitelje." data-en="Made with care for hospitality.">Napravljeno s pažnjom za ugostitelje.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- language ---------- */
+  var lang = 'hr';
+  function setLang(l){
+    lang = l;
+    document.documentElement.lang = l;
+    document.querySelectorAll('[data-hr]').forEach(function(el){
+      var v = el.getAttribute('data-'+l);
+      if(v !== null) el.textContent = v;
+    });
+    document.querySelectorAll('.lang button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-lang')===l);
+    });
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){
+    b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); });
+  });
+
+  /* ---------- nav scrolled state ---------- */
+  var nav = document.getElementById('nav');
+  function onScrollNav(){ nav.classList.toggle('scrolled', window.scrollY > 24); }
+  onScrollNav();
+
+  /* ---------- reveal on scroll ---------- */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold:.16, rootMargin:'0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  /* ---------- feature tabs ---------- */
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      var id = t.getAttribute('data-tab');
+      document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x===t); });
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-panel')===id); });
+    });
+  });
+
+  /* ---------- hero 3D scroll tilt ---------- */
+  var device = document.getElementById('device');
+  var hero = document.getElementById('top');
+  function onScrollHero(){
+    if(reduce){ return; }
+    var h = hero.offsetHeight;
+    var p = Math.min(Math.max(window.scrollY / h, 0), 1);
+    var rx = 12 - p*20;      /* tilt from +12deg toward -8deg */
+    var ry = -9 + p*15;
+    var ty = p * -26;
+    var sc = 1 - p*0.05;
+    device.style.transform = 'perspective(1600px) rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) translateY('+ty.toFixed(1)+'px) scale('+sc.toFixed(3)+')';
+  }
+  if(!reduce){ device.style.transform = 'perspective(1600px) rotateX(12deg) rotateY(-9deg)'; }
+
+  var ticking=false;
+  window.addEventListener('scroll', function(){
+    if(!ticking){ requestAnimationFrame(function(){ onScrollNav(); onScrollHero(); ticking=false; }); ticking=true; }
+  }, { passive:true });
+
+  /* ---------- ripple canvas (concentric warped rings — dark "vinyl" ground) ---------- */
+  var cv = document.getElementById('ripple'), ctx = cv.getContext('2d');
+  var W,H,DPR, t0=0;
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio||1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W*DPR; cv.height = H*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  function draw(now){
+    var t = reduce ? 0 : (now||0)/1000;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#141312'; ctx.fillRect(0,0,W,H);
+    var cx = W*0.5, cy = H*0.46;
+    var maxR = Math.hypot(Math.max(cx,W-cx), Math.max(cy,H-cy)) + 60;
+    var rings = 46;
+    for(var i=rings;i>=1;i--){
+      var base = (i/rings)*maxR;
+      var wob = Math.sin(t*0.25 + i*0.30)*7;
+      var r = base + wob;
+      var g = 20 + (i/rings)*26 + Math.sin(t*0.4+i*0.5)*4; /* 20..46 grey */
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r*1.18, r*0.92, Math.sin(t*0.12+i*0.04)*0.12, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgb('+(g|0)+','+(g|0)+','+((g-1)|0)+')';
+      ctx.lineWidth = 1.1 + (i/rings)*1.6;
+      ctx.stroke();
+    }
+    /* soft vignette */
+    var vg = ctx.createRadialGradient(cx,cy,0,cx,cy,maxR);
+    vg.addColorStop(0,'rgba(20,19,18,0)'); vg.addColorStop(1,'rgba(10,10,9,.8)');
+    ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
+    if(!reduce) requestAnimationFrame(draw);
+  }
+  resize(); draw(0);
+  window.addEventListener('resize', function(){ resize(); if(reduce) draw(0); });
+
+  /* draw the hero circle once the page has settled */
+  var heroMark = document.getElementById('heroMark');
+  if(heroMark){
+    if(reduce){ heroMark.classList.add('in'); }
+    else{ setTimeout(function(){ heroMark.classList.add('in'); }, 450); }
+  }
+
+  /* init language default */
+  setLang('hr');
+})();
+</script>
+
+</body>
+</html>
